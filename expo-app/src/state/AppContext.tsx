@@ -762,9 +762,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           bestTime: d.bestTime || 'October to March',
           attractions: existing?.attractions || ['Local sightseeing & resort activities'],
           travelInfo: existing?.travelInfo || ['Contact our reservation desk for transfer assistance'],
-          popularity: existing?.popularity || 88,
-          lat: existing?.lat || 15.2993,
-          lon: existing?.lon || 74.124,
+          popularity: (d as any).popularity || existing?.popularity || 88,
+          lat: (d as any).lat || existing?.lat || 15.2993,
+          lon: (d as any).lon || existing?.lon || 74.124,
           memberOffer: d.memberOffer || existing?.memberOffer,
         });
       }
@@ -778,6 +778,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (r.hidden) map.delete(r.id);
       else {
         const existing = map.get(r.id);
+        const rx = r as any;
         const img = r.imageUrl ? { uri: r.imageUrl } : existing?.image || IMG.hero;
         map.set(r.id, {
           id: r.id,
@@ -790,10 +791,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           gallery: r.imageUrl ? [img] : existing?.gallery || [IMG.hero],
           short: r.short,
           overview: r.overview || r.short,
-          amenities: existing?.amenities || ['Swimming Pool', 'Restaurant', 'Wi-Fi', 'Parking'],
-          facilities: existing?.facilities || ['Pool', 'Restaurant', 'Wi-Fi', 'Parking'],
-          nearby: existing?.nearby || ['Explore destination attractions via reservation desk'],
-          rooms: existing?.rooms || [
+          amenities: Array.isArray(rx.amenities) && rx.amenities.length ? rx.amenities : existing?.amenities || ['Swimming Pool', 'Restaurant', 'Wi-Fi', 'Parking'],
+          facilities: Array.isArray(rx.facilities) && rx.facilities.length ? rx.facilities : existing?.facilities || ['Pool', 'Restaurant', 'Wi-Fi', 'Parking'],
+          nearby: Array.isArray(rx.nearby) && rx.nearby.length ? rx.nearby : existing?.nearby || ['Explore destination attractions via reservation desk'],
+          rooms: Array.isArray(rx.rooms) && rx.rooms.length ? rx.rooms : existing?.rooms || [
             {
               id: `${r.id}-deluxe`,
               type: 'Deluxe Room',
@@ -807,7 +808,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               upgradeFeePerNight: 0,
             },
           ],
-          contact: existing?.contact || '+91 73533 33701',
+          contact: rx.contact || existing?.contact || '+91 73533 33701',
           eligiblePlans: r.eligiblePlans || 'All Red & Purple plans',
           liveInventory: false,
         });
