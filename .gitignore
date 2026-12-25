@@ -1,0 +1,30 @@
+# Dependencies & build outputs
+node_modules/
+build/
+dist/
+coverage/
+expo-app/.expo/
+expo-app/web-build/
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+
+# OS & logs
+.DS_Store
+*.log
+
+# Environment files & signing keys
+.env*
+!.env.example
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+
+# Private / sensitive / raw local documents (do not commit)
+MY HOLIDAY_GST CERTIFICATE.pdf
+data/
+bug images/

@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "My Holidayz",
+    "slug": "myholidayz",
+    "owner": "myholidayzs-team",
+    "version": "1.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "androidStatusBar": {
+      "backgroundColor": "#15803D",
+      "barStyle": "light-content",
+      "translucent": false
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "in.myholidayz.app",
+      "versionCode": 6,
+      "adaptiveIcon": {
+        "backgroundColor": "#109300",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "57c6b1d4-4b06-4b0c-a5d0-e32d3a7d0e37"
+      }
+    },
+    "plugins": [
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow My Holidayz to access your photos for your profile picture and document attachments.",
+          "cameraPermission": "Allow My Holidayz to use the camera for your profile picture and document photos."
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow My Holidayz staff to scan member QR verification codes."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow My Holidayz to unlock the app using biometrics."
+        }
+      ],
+      "./plugins/withRazorpayNamespaceFix"
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/57c6b1d4-4b06-4b0c-a5d0-e32d3a7d0e37"
+    }
+  }
+}

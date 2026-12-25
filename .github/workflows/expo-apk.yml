@@ -1,0 +1,74 @@
+name: Build MyHoliday Expo Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-expo-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Expo dependencies
+        working-directory: expo-app
+        run: npm install --legacy-peer-deps
+
+      - name: Expo Prebuild Android
+        working-directory: expo-app
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Build Standalone Release APK (Embedded JS Bundle)
+        working-directory: expo-app/android
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+          cp app/build/outputs/apk/release/app-release.apk ../../MyHoliday-App.apk
+
+      - name: Upload Expo APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyHoliday-App
+          path: MyHoliday-App.apk
+
+      - name: Publish Direct Expo APK Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-expo-apk
+          name: MyHoliday Expo Android APK (Latest)
+          body: |
+            Standalone Release APK for **MyHoliday Android App** (embedded JS bundle — opens directly without Metro, with MyHoliday logo icon, internal logos, Mobile OTP auto-fill test login, Digital Member Card, Destination Itineraries, and Admin Operations).
+          files: MyHoliday-App.apk
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish Automatic OTA Update (if EXPO_TOKEN is set)
+        working-directory: expo-app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "$EXPO_TOKEN" ]; then
+            npx eas-cli@latest update --branch production --message "Auto OTA update (${{ github.sha }})" --non-interactive
+          else
+            echo "EXPO_TOKEN not set in GitHub Secrets; skipping EAS OTA push."
+          fi
